@@ -432,7 +432,7 @@ async def spider(request: SpiderRequest):
             return JSONResponse(
                 status_code=200,
                 content={
-                    "url": url,
+                    "url": request.url,
                     "markdown": result.markdown,
                     "success": True
                 }
