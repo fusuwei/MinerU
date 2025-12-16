@@ -15,6 +15,7 @@ from starlette.background import BackgroundTask
 from typing import List, Optional
 from loguru import logger
 from base64 import b64encode
+from pydantic import BaseModel
 
 from mineru.cli.common import aio_do_parse, read_fn, pdf_suffixes, image_suffixes
 from mineru.utils.cli_parser import arg_parse
@@ -389,13 +390,15 @@ async def parse_file(
             except Exception as e:
                 logger.warning(f"Failed to delete file {file_path}: {e}")
 
+# 定义数据模型
+class SpiderRequest(BaseModel):
+    url: str
+    css_selector: Optional[str] = None
+    excluded_selector: Optional[str] = None
+
 
 @app.post(path="/spider")
-async def spider(
-    url: str = Form(..., description="The URL to scrape"),
-    css_selector: Optional[str] = Form(None, description="CSS selector to extract specific content"),
-    excluded_selector: Optional[str] = Form(None, description="CSS selector to exclude specific content")
-):
+async def spider(request: SpiderRequest):
     """
     Spider endpoint to scrape web content based on provided selectors.
     
@@ -410,11 +413,11 @@ async def spider(
     try:
         async with AsyncWebCrawler() as crawler:
             config = CrawlerRunConfig(
-                css_selector=css_selector,
-                excluded_selector=excluded_selector,
+                css_selector=request.css_selector,
+                excluded_selector=request.excluded_selector,
             )
             result = await crawler.arun(
-                url=url,
+                url=request.url,
                 config=config,
             )
 

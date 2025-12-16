@@ -1,6 +1,6 @@
 services:
   mineru-api:
-    image: mineru-local:v2.5.3
+    image: mineru-local:v2.6.0
     container_name: mineru-api
     restart: always
     profiles: ["api"]

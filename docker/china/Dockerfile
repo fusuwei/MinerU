@@ -23,7 +23,14 @@ WORKDIR /workspace
 COPY . /workspace/
 
 # 安装本地的 mineru[core] 包
+# RUN python3 -m pip install -e ".[core]" -i https://mirrors.aliyun.com/pypi/simple --break-system-packages && \
+#     python3 -m pip cache purge
+
+# 安装本地的 mineru[core] 包，并安装playwright依赖
 RUN python3 -m pip install -e ".[core]" -i https://mirrors.aliyun.com/pypi/simple --break-system-packages && \
+    python3 -m pip install playwright -i https://mirrors.aliyun.com/pypi/simple --break-system-packages && \
+    python3 -m playwright install-deps && \
+    python3 -m playwright install chromium --with-deps && \
     python3 -m pip cache purge
 
 # Download models and update the configuration file
